@@ -4,8 +4,10 @@ A Model Context Protocol (MCP) server that provides current time information for
 
 ## 🌐 Live Demo
 
-The server is deployed and ready to use at:
-**https://time-mcp.radish2951.workers.dev/sse**
+The server is deployed and ready to use with two connection options:
+
+- **Streamable HTTP (Recommended)**: `https://time-mcp.radish2951.workers.dev/mcp`
+- **Server-Sent Events**: `https://time-mcp.radish2951.workers.dev/sse`
 
 ## 🛠️ Features
 
@@ -13,6 +15,7 @@ The server is deployed and ready to use at:
 - **Default Timezone**: Japan Standard Time (Asia/Tokyo)
 - **Serverless**: Runs on Cloudflare Workers with global edge deployment
 - **No Authentication**: Public access for easy integration
+- **Dual Transport**: Supports both Streamable HTTP and Server-Sent Events
 
 ## 📋 Available Tools
 
@@ -43,7 +46,7 @@ Returns the current time in ISO format for a specified timezone.
 
 2. Connect to the server:
    - Open the Inspector UI (usually http://localhost:5173)
-   - Enter server URL: `https://time-mcp.radish2951.workers.dev/sse`
+   - Enter server URL: `https://time-mcp.radish2951.workers.dev/mcp` (recommended) or `/sse`
    - Click "Connect"
 
 3. Test the `time_now` tool with different timezones
@@ -62,7 +65,7 @@ To use this MCP server with Claude Desktop, add this configuration to your Claud
       "command": "npx",
       "args": [
         "mcp-remote",
-        "https://time-mcp.radish2951.workers.dev/sse"
+        "https://time-mcp.radish2951.workers.dev/mcp"
       ]
     }
   }
@@ -70,6 +73,25 @@ To use this MCP server with Claude Desktop, add this configuration to your Claud
 ```
 
 3. Restart Claude Desktop
+
+## 🔄 Connection Methods
+
+This server supports two MCP transport protocols:
+
+### Streamable HTTP (`/mcp`) - **Recommended**
+- **Best for**: Standard API calls, tool execution
+- **Protocol**: JSON-RPC over HTTP
+- **Stability**: More reliable connection handling
+- **Use case**: Time queries, single-request tools
+- **Client support**: Modern MCP clients (Claude Desktop, etc.)
+
+### Server-Sent Events (`/sse`)
+- **Best for**: Streaming responses, real-time data
+- **Protocol**: HTTP with event-stream
+- **Use case**: AI model streaming, continuous updates
+- **Client support**: Broader compatibility with older MCP clients
+
+**For time queries, `/mcp` is recommended** as it provides better error handling and connection stability.
 
 ## 🔧 Local Development
 
@@ -96,7 +118,9 @@ To use this MCP server with Claude Desktop, add this configuration to your Claud
    npm start
    ```
 
-4. The server will be available at: http://localhost:8787/sse
+4. The server will be available at:
+   - **Streamable HTTP**: http://localhost:8787/mcp
+   - **Server-Sent Events**: http://localhost:8787/sse
 
 ### Deployment
 
