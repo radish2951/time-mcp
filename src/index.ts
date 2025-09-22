@@ -12,37 +12,29 @@ export class TimeMCP extends McpAgent {
 	async init() {
 		this.server.tool(
 			"time.now",
-			"指定タイムゾーンの現在時刻を返す",
+			"指定タイムゾーンの現在時刻をISO形式で返す",
 			{
-				tz: z.string().describe("IANA タイムゾーン。例 Asia/Tokyo").optional(),
-				format: z.enum(["iso", "unix", "local"]).default("iso")
+				tz: z.string().describe("IANA タイムゾーン。例 Asia/Tokyo").optional()
 			},
-			async ({ tz = "UTC", format }) => {
+			async ({ tz = "Asia/Tokyo" }) => {
 				const now = new Date();
 
-				const toLocal = (d: Date, zone: string) => {
-					// ローカル表記 YYYY-MM-DD HH:mm:ss を生成
-					const parts = new Intl.DateTimeFormat("sv-SE", {
-						timeZone: zone,
-						year: "numeric", month: "2-digit", day: "2-digit",
-						hour: "2-digit", minute: "2-digit", second: "2-digit",
-						hourCycle: "h23"
-					}).formatToParts(d);
+				// 指定タイムゾーンの時刻をISO形式で取得
+				const formatter = new Intl.DateTimeFormat("sv-SE", {
+					timeZone: tz,
+					year: "numeric", month: "2-digit", day: "2-digit",
+					hour: "2-digit", minute: "2-digit", second: "2-digit",
+					fractionalSecondDigits: 3,
+					hourCycle: "h23"
+				});
 
-					const get = (t: Intl.DateTimeFormatPartTypes) =>
-						parts.find(p => p.type === t)?.value ?? "";
-					return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}:${get("second")}`;
-				};
+				const parts = formatter.formatToParts(now);
+				const get = (type: Intl.DateTimeFormatPartTypes) =>
+					parts.find(p => p.type === type)?.value ?? "";
 
-				let payload: unknown;
+				const isoString = `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}:${get("second")}.${get("fractionalSecond")}`;
 
-				if (format === "unix") {
-					payload = { epochSec: Math.floor(now.getTime() / 1000), tz };
-				} else if (format === "local") {
-					payload = { local: toLocal(now, tz), tz };
-				} else {
-					payload = { isoUtc: now.toISOString(), tz };
-				}
+				const payload = { iso: isoString, tz };
 
 				return {
 					content: [{ type: "text", text: JSON.stringify(payload) }]
