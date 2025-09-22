@@ -1,50 +1,145 @@
-# Building a Remote MCP Server on Cloudflare (Without Auth)
+# Time MCP Server
 
-This example allows you to deploy a remote MCP server that doesn't require authentication on Cloudflare Workers. 
+A Model Context Protocol (MCP) server that provides current time information for specified timezones, built with Cloudflare Workers.
 
-## Get started: 
+## 🌐 Live Demo
 
-[![Deploy to Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/ai/tree/main/demos/remote-mcp-authless)
+The server is deployed and ready to use at:
+**https://time-mcp.radish2951.workers.dev/sse**
 
-This will deploy your MCP server to a URL like: `remote-mcp-server-authless.<your-account>.workers.dev/sse`
+## 🛠️ Features
 
-Alternatively, you can use the command line below to get the remote MCP Server created on your local machine:
-```bash
-npm create cloudflare@latest -- my-mcp-server --template=cloudflare/ai/demos/remote-mcp-authless
+- **Time Tool**: Get current time in ISO format for any timezone
+- **Default Timezone**: Japan Standard Time (Asia/Tokyo)
+- **Serverless**: Runs on Cloudflare Workers with global edge deployment
+- **No Authentication**: Public access for easy integration
+
+## 📋 Available Tools
+
+### `time.now`
+
+Returns the current time in ISO format for a specified timezone.
+
+**Parameters:**
+- `tz` (optional): IANA timezone string (e.g., "Asia/Tokyo", "America/New_York")
+  - Default: "Asia/Tokyo"
+
+**Example Response:**
+```json
+{
+  "iso": "2025-09-22T10:46:05.068",
+  "tz": "Asia/Tokyo"
+}
 ```
 
-## Customizing your MCP Server
+## 🚀 Quick Start
 
-To add your own [tools](https://developers.cloudflare.com/agents/model-context-protocol/tools/) to the MCP server, define each tool inside the `init()` method of `src/index.ts` using `this.server.tool(...)`. 
+### Test with MCP Inspector
 
-## Connect to Cloudflare AI Playground
+1. Install and run MCP Inspector:
+   ```bash
+   npx @modelcontextprotocol/inspector@latest
+   ```
 
-You can connect to your MCP server from the Cloudflare AI Playground, which is a remote MCP client:
+2. Connect to the server:
+   - Open the Inspector UI (usually http://localhost:5173)
+   - Enter server URL: `https://time-mcp.radish2951.workers.dev/sse`
+   - Click "Connect"
 
-1. Go to https://playground.ai.cloudflare.com/
-2. Enter your deployed MCP server URL (`remote-mcp-server-authless.<your-account>.workers.dev/sse`)
-3. You can now use your MCP tools directly from the playground!
+3. Test the `time.now` tool with different timezones
 
-## Connect Claude Desktop to your MCP server
+### Connect to Claude Desktop
 
-You can also connect to your remote MCP server from local MCP clients, by using the [mcp-remote proxy](https://www.npmjs.com/package/mcp-remote). 
+To use this MCP server with Claude Desktop, add this configuration to your Claude Desktop settings:
 
-To connect to your MCP server from Claude Desktop, follow [Anthropic's Quickstart](https://modelcontextprotocol.io/quickstart/user) and within Claude Desktop go to Settings > Developer > Edit Config.
-
-Update with this configuration:
+1. Go to Settings > Developer > Edit Config
+2. Add the following configuration:
 
 ```json
 {
   "mcpServers": {
-    "calculator": {
+    "time": {
       "command": "npx",
       "args": [
         "mcp-remote",
-        "http://localhost:8787/sse"  // or remote-mcp-server-authless.your-account.workers.dev/sse
+        "https://time-mcp.radish2951.workers.dev/sse"
       ]
     }
   }
 }
 ```
 
-Restart Claude and you should see the tools become available. 
+3. Restart Claude Desktop
+
+## 🔧 Local Development
+
+### Prerequisites
+
+- Node.js 18+
+- Cloudflare account (for deployment)
+
+### Setup
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/radish2951/time-mcp.git
+   cd time-mcp
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Start local development server:
+   ```bash
+   npm start
+   ```
+
+4. The server will be available at: http://localhost:8787/sse
+
+### Deployment
+
+1. Login to Cloudflare:
+   ```bash
+   npx wrangler login
+   ```
+
+2. Deploy to Cloudflare Workers:
+   ```bash
+   npx wrangler deploy
+   ```
+
+## 🏗️ Project Structure
+
+```
+src/
+├── index.ts          # Main MCP server implementation
+├── TimeMCP class     # MCP agent with time.now tool
+└── Worker handler    # Cloudflare Workers request handler
+```
+
+## 🌍 Supported Timezones
+
+Any valid IANA timezone identifier is supported, including:
+
+- `Asia/Tokyo` (JST - Default)
+- `America/New_York` (EST/EDT)
+- `Europe/London` (GMT/BST)
+- `UTC` (Coordinated Universal Time)
+- `Asia/Shanghai` (CST)
+- And many more...
+
+## 📝 License
+
+This project is open source and available under the MIT License.
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 🔗 Links
+
+- [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Cloudflare Workers](https://workers.cloudflare.com/)
+- [MCP Inspector](https://github.com/modelcontextprotocol/inspector)
