@@ -16,7 +16,7 @@ The server is deployed and ready to use at:
 
 ## 📋 Available Tools
 
-### `time.now`
+### `time_now`
 
 Returns the current time in ISO format for a specified timezone.
 
@@ -46,7 +46,7 @@ Returns the current time in ISO format for a specified timezone.
    - Enter server URL: `https://time-mcp.radish2951.workers.dev/sse`
    - Click "Connect"
 
-3. Test the `time.now` tool with different timezones
+3. Test the `time_now` tool with different timezones
 
 ### Connect to Claude Desktop
 

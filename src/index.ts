@@ -11,7 +11,7 @@ export class TimeMCP extends McpAgent {
 
 	async init() {
 		this.server.tool(
-			"time.now",
+			"time_now",
 			"指定タイムゾーンの現在時刻をISO形式で返す",
 			{
 				tz: z.string().describe("IANA タイムゾーン。例 Asia/Tokyo").optional()
