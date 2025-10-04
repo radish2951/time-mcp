@@ -12,14 +12,14 @@ export class TimeMCP extends McpAgent {
 	async init() {
 		this.server.tool(
 			"time_now",
-			"指定タイムゾーンの現在時刻をISO形式で返す",
+			"Get current time in ISO format for specified timezone",
 			{
-				tz: z.string().describe("IANA タイムゾーン。例 Asia/Tokyo").optional()
+				tz: z.string().describe("IANA timezone (e.g. Asia/Tokyo)").default("Asia/Tokyo")
 			},
-			async ({ tz = "Asia/Tokyo" }) => {
+			async ({ tz }) => {
 				const now = new Date();
 
-				// 指定タイムゾーンの時刻をISO形式で取得
+				// Get time in ISO format for specified timezone
 				const formatter = new Intl.DateTimeFormat("sv-SE", {
 					timeZone: tz,
 					year: "numeric", month: "2-digit", day: "2-digit",
@@ -33,8 +33,9 @@ export class TimeMCP extends McpAgent {
 					parts.find(p => p.type === type)?.value ?? "";
 
 				const isoString = `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}:${get("second")}.${get("fractionalSecond")}`;
+				const dayOfWeek = now.toLocaleDateString("en-US", { timeZone: tz, weekday: "short" });
 
-				const payload = { iso: isoString, tz };
+				const payload = { iso: isoString, tz, dayOfWeek };
 
 				return {
 					content: [{ type: "text", text: JSON.stringify(payload) }]
@@ -47,10 +48,6 @@ export class TimeMCP extends McpAgent {
 export default {
 	fetch(request: Request, env: Env, ctx: ExecutionContext) {
 		const url = new URL(request.url);
-
-		if (url.pathname === "/sse" || url.pathname === "/sse/message") {
-			return TimeMCP.serveSSE("/sse").fetch(request, env, ctx);
-		}
 
 		if (url.pathname === "/mcp") {
 			return TimeMCP.serve("/mcp").fetch(request, env, ctx);
